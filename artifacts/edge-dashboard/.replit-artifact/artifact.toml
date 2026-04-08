@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Edge Computing Dashboard"
+version = "1.0.0"
+id = "artifacts/edge-dashboard"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22457
+
+[services.development]
+run = "pnpm --filter @workspace/edge-dashboard run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/edge-dashboard", "run", "build" ]
+publicDir = "artifacts/edge-dashboard/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22457"
+BASE_PATH = "/"

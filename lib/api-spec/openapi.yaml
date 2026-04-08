@@ -1,22 +1,31 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Intelligent Edge Computing Framework API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: devices
+    description: Edge device management
+  - name: models
+    description: Model deployment operations
+  - name: inference
+    description: Inference routing and execution
+  - name: logs
+    description: System event logs
+  - name: stats
+    description: System statistics and summaries
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +33,238 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /devices:
+    get:
+      operationId: listDevices
+      tags: [devices]
+      summary: List all registered edge devices
+      responses:
+        "200":
+          description: List of edge devices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EdgeDevice"
+    post:
+      operationId: registerDevice
+      tags: [devices]
+      summary: Register a new edge device
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterDeviceBody"
+      responses:
+        "201":
+          description: Device registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EdgeDevice"
+
+  /devices/{deviceId}:
+    get:
+      operationId: getDevice
+      tags: [devices]
+      summary: Get a specific edge device
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Edge device details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EdgeDevice"
+        "404":
+          description: Device not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /devices/{deviceId}/heartbeat:
+    post:
+      operationId: deviceHeartbeat
+      tags: [devices]
+      summary: Update device health status
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HeartbeatBody"
+      responses:
+        "200":
+          description: Heartbeat accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HeartbeatResponse"
+
+  /models:
+    get:
+      operationId: listModels
+      tags: [models]
+      summary: List all available models
+      responses:
+        "200":
+          description: List of models
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Model"
+    post:
+      operationId: createModel
+      tags: [models]
+      summary: Create / register a new model
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateModelBody"
+      responses:
+        "201":
+          description: Model created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Model"
+
+  /models/{modelId}/deploy:
+    post:
+      operationId: deployModel
+      tags: [models]
+      summary: Deploy a model to one or all edge devices
+      parameters:
+        - name: modelId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeployModelBody"
+      responses:
+        "200":
+          description: Deployment initiated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeploymentResult"
+
+  /inference:
+    post:
+      operationId: runInference
+      tags: [inference]
+      summary: Submit an inference task (routes to edge or cloud)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InferenceRequest"
+      responses:
+        "200":
+          description: Inference result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InferenceResult"
+
+  /inference/history:
+    get:
+      operationId: listInferenceHistory
+      tags: [inference]
+      summary: List recent inference tasks
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Recent inference records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InferenceRecord"
+
+  /logs:
+    get:
+      operationId: listLogs
+      tags: [logs]
+      summary: List system event logs
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: level
+          in: query
+          schema:
+            type: string
+            enum: [info, warn, error]
+      responses:
+        "200":
+          description: System logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LogEntry"
+
+  /stats/summary:
+    get:
+      operationId: getSystemSummary
+      tags: [stats]
+      summary: Get system-wide statistics summary
+      responses:
+        "200":
+          description: System summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemSummary"
+
+  /stats/inference-breakdown:
+    get:
+      operationId: getInferenceBreakdown
+      tags: [stats]
+      summary: Breakdown of edge vs cloud inference decisions
+      responses:
+        "200":
+          description: Inference routing breakdown
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InferenceBreakdown"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +272,297 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    EdgeDevice:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+          enum: [edge, gateway]
+        status:
+          type: string
+          enum: [online, offline, degraded]
+        cpuUsage:
+          type: number
+        memoryUsage:
+          type: number
+        modelVersion:
+          type: string
+        lastHeartbeat:
+          type: string
+        apiKey:
+          type: string
+        location:
+          type: string
+        inferenceCount:
+          type: integer
+        registeredAt:
+          type: string
+      required: [id, name, type, status, cpuUsage, memoryUsage, lastHeartbeat, registeredAt, inferenceCount]
+
+    RegisterDeviceBody:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [edge, gateway]
+        location:
+          type: string
+      required: [name, type]
+
+    HeartbeatBody:
+      type: object
+      properties:
+        cpuUsage:
+          type: number
+        memoryUsage:
+          type: number
+        status:
+          type: string
+          enum: [online, offline, degraded]
+      required: [cpuUsage, memoryUsage, status]
+
+    HeartbeatResponse:
+      type: object
+      properties:
+        acknowledged:
+          type: boolean
+        pendingModelUpdate:
+          type: boolean
+        modelVersion:
+          type: string
+      required: [acknowledged, pendingModelUpdate]
+
+    Model:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        version:
+          type: string
+        type:
+          type: string
+          enum: [classification, detection, regression, nlp]
+        complexity:
+          type: string
+          enum: [simple, moderate, complex]
+        deployedDevices:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+        description:
+          type: string
+      required: [id, name, version, type, complexity, deployedDevices, createdAt]
+
+    CreateModelBody:
+      type: object
+      properties:
+        name:
+          type: string
+        version:
+          type: string
+        type:
+          type: string
+          enum: [classification, detection, regression, nlp]
+        complexity:
+          type: string
+          enum: [simple, moderate, complex]
+        description:
+          type: string
+      required: [name, version, type, complexity]
+
+    DeployModelBody:
+      type: object
+      properties:
+        deviceIds:
+          type: array
+          items:
+            type: string
+          description: List of device IDs to deploy to, or empty for all
+      required: [deviceIds]
+
+    DeploymentResult:
+      type: object
+      properties:
+        modelId:
+          type: string
+        deployedTo:
+          type: array
+          items:
+            type: string
+        success:
+          type: boolean
+      required: [modelId, deployedTo, success]
+
+    InferenceRequest:
+      type: object
+      properties:
+        deviceId:
+          type: string
+        modelId:
+          type: string
+        input:
+          type: string
+        complexityHint:
+          type: string
+          enum: [simple, moderate, complex]
+      required: [deviceId, modelId, input]
+
+    InferenceResult:
+      type: object
+      properties:
+        id:
+          type: string
+        deviceId:
+          type: string
+        modelId:
+          type: string
+        routedTo:
+          type: string
+          enum: [edge, cloud]
+        result:
+          type: string
+        confidence:
+          type: number
+        latencyMs:
+          type: number
+        timestamp:
+          type: string
+      required: [id, deviceId, modelId, routedTo, result, confidence, latencyMs, timestamp]
+
+    InferenceRecord:
+      type: object
+      properties:
+        id:
+          type: string
+        deviceId:
+          type: string
+        deviceName:
+          type: string
+        modelId:
+          type: string
+        modelName:
+          type: string
+        routedTo:
+          type: string
+          enum: [edge, cloud]
+        result:
+          type: string
+        confidence:
+          type: number
+        latencyMs:
+          type: number
+        timestamp:
+          type: string
+        input:
+          type: string
+      required: [id, deviceId, deviceName, modelId, modelName, routedTo, result, confidence, latencyMs, timestamp, input]
+
+    LogEntry:
+      type: object
+      properties:
+        id:
+          type: string
+        level:
+          type: string
+          enum: [info, warn, error]
+        message:
+          type: string
+        source:
+          type: string
+        timestamp:
+          type: string
+        metadata:
+          type: object
+          additionalProperties: true
+      required: [id, level, message, source, timestamp]
+
+    SystemSummary:
+      type: object
+      properties:
+        totalDevices:
+          type: integer
+        onlineDevices:
+          type: integer
+        offlineDevices:
+          type: integer
+        degradedDevices:
+          type: integer
+        totalModels:
+          type: integer
+        totalInferences:
+          type: integer
+        edgeInferences:
+          type: integer
+        cloudInferences:
+          type: integer
+        avgLatencyMs:
+          type: number
+        avgCpuUsage:
+          type: number
+        avgMemoryUsage:
+          type: number
+      required: [totalDevices, onlineDevices, offlineDevices, degradedDevices, totalModels, totalInferences, edgeInferences, cloudInferences, avgLatencyMs, avgCpuUsage, avgMemoryUsage]
+
+    InferenceBreakdown:
+      type: object
+      properties:
+        byComplexity:
+          type: array
+          items:
+            type: object
+            properties:
+              complexity:
+                type: string
+              edge:
+                type: integer
+              cloud:
+                type: integer
+            required: [complexity, edge, cloud]
+        byDevice:
+          type: array
+          items:
+            type: object
+            properties:
+              deviceId:
+                type: string
+              deviceName:
+                type: string
+              edge:
+                type: integer
+              cloud:
+                type: integer
+            required: [deviceId, deviceName, edge, cloud]
+        recentTrend:
+          type: array
+          items:
+            type: object
+            properties:
+              time:
+                type: string
+              edge:
+                type: integer
+              cloud:
+                type: integer
+            required: [time, edge, cloud]
+      required: [byComplexity, byDevice, recentTrend]
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required: [error, message]

@@ -1,0 +1,70 @@
+Act as a full-stack developer and distributed systems engineer.
+
+Build a working prototype of an "Intelligent Edge Computing Framework for Real-Time AI Inference" that can run inside Replit.
+
+Requirements:
+
+1. System Overview:
+Create a simplified but functional system with:
+- A Central Control Server (cloud simulation)
+- Multiple Edge Devices (simulated as separate processes)
+- Optional Edge Gateway (intermediate layer)
+
+2. Core Features:
+- Central server can:
+  - Register edge devices
+  - Push AI models (mock or lightweight models)
+  - Monitor device health (CPU usage, memory, heartbeat)
+- Edge devices:
+  - Periodically send health status to server
+  - Receive and update models dynamically
+  - Perform inference locally
+- Implement fallback:
+  - If task is complex → send request to server
+  - If simple → process locally
+
+3. Tech Stack (Replit-friendly):
+- Python (Flask or FastAPI)
+- Use threading or asyncio for simulation
+- Use requests library for communication
+- Use simple JSON instead of heavy databases
+- Optional: SQLite for lightweight storage
+
+4. AI Inference:
+- Use a lightweight pre-trained model OR simulate inference logic
+- Example:
+  - Simple tasks → local rule-based prediction
+  - Complex tasks → server-side function
+
+5. Features to Implement:
+- Device registration API
+- Model update API
+- Health monitoring endpoint
+- Inference routing logic (edge vs cloud)
+- Logging system for events
+
+6. Project Structure:
+- /server → central control plane
+- /edge → edge device simulation
+- /models → mock or lightweight models
+- /utils → shared utilities
+
+7. Deliverables:
+- Complete runnable code in one Replit project
+- Instructions to run multiple edge devices
+- Sample API endpoints
+- Simulation of at least 2–3 edge devices
+- Clear comments explaining each module
+
+8. Bonus:
+- Add a simple dashboard (Flask UI or CLI logs)
+- Simulate network delay
+- Add basic authentication (API key)
+
+Goal:
+The system should demonstrate:
+- Model deployment
+- Edge vs cloud inference decision
+- Real-time device monitoring
+
+Keep the implementation simple, modular, and easy to run inside Replit without external dependencies.
